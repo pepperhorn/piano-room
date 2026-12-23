@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Piano workshop</title>
+<meta name="claude:search" content="An interactive 3D piano technician's workshop. A worn upright piano stands in a small repair shop with tools and parts on the walls. People play it, take it apart, watch one note work in slow motion, repair and swap parts to hear the tone change, jump to a fully restored version to compare, tune it string by string with mutes and a lever, and pump a player piano with ragtime rolls or their own MusicXML. Also: piano simulator, tuning trainer, how a piano works.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c" aria-label="3D view of the piano workshop. Drag to look round, scroll or pinch to zoom, click a key to play it."></canvas>
+<div id="marks"></div><div id="tip" hidden></div>
+<header><h1>Piano workshop</h1><div id="meter"><b><i></i></b><span id="metertxt"></span></div><div id="cmp" role="group" aria-label="Hear and see the piano as it arrived, as it is now, or fully restored"><button data-ab="arrived" aria-pressed="false">Arrived</button><button data-ab="now" aria-pressed="true">Now</button><button data-ab="restored" aria-pressed="false">Restored</button></div></header>
+<nav id="quick" aria-label="Quick views"><button data-view="room">Room</button><button data-view="keys">Keys</button><button data-view="inside">Action</button><button data-view="action1">One note</button><button data-view="back">Back</button></nav>
+<div id="peds" role="group" aria-label="Pedals"><button data-ped="soft" aria-pressed="false">Soft</button><button data-ped="practice" aria-pressed="false">Practice</button><button data-ped="sustain" aria-pressed="false">Sustain</button></div>
+<div id="hand" hidden><span id="handtxt"></span><button id="handx">Put it down</button></div>
+<div id="toast" role="status"></div>
+<aside id="panel" data-up="1"><button id="grab" aria-label="Show or hide the panel" aria-expanded="true"><i></i></button>
+<div id="tabs" role="tablist"><button role="tab" data-mode="explore" aria-selected="true">Explore</button><button role="tab" data-mode="repair" aria-selected="false">Repair</button><button role="tab" data-mode="tune" aria-selected="false">Tune</button><button role="tab" data-mode="rolls" aria-selected="false">Rolls</button><button role="tab" data-mode="guides" aria-selected="false">Guides</button></div>
+<div id="body"></div></aside>
+<div id="load"><div><p class="big">Piano workshop</p><p id="loadtxt">Opening the shop</p><div id="loadbar"><i></i></div></div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

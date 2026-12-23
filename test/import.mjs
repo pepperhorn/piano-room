@@ -1,0 +1,15 @@
+// MusicXML timing: pickup bars, split bars at repeats, bars left short, articulations, pedal, dynamics per staff.
+import {start} from './browser.mjs'; const {p,close}=await start('index.html',{keep:1});
+const N=(s,o,d,x='')=>`<note><pitch><step>${s}</step><octave>${o}</octave></pitch><duration>${d}</duration>${x}</note>`, bar=(n,b,a='')=>`<measure number="${n}" ${a}>${b}</measure>`, at='<attributes><divisions>2</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes><sound tempo="60"/>';
+const doc=b=>`<score-partwise><part-list><score-part id="P"><part-name>P</part-name></score-part></part-list><part id="P">${b}</part></score-partwise>`;
+const run=async x=>p.evaluate(async x=>{const R=await import('/js/rolls.js');const r=await R.readScore(new File([x],'x.xml'));return {t:r.notes.map(o=>+o.t.toFixed(2)),d:r.notes.map(o=>+o.d.toFixed(2)),v:r.notes.map(o=>+o.v.toFixed(2)),n:r.notes.map(o=>o.n+21),ped:r.pedals.map(q=>[+q.t.toFixed(2),q.on])};},x);
+const ok=(n,a,b)=>console.log(JSON.stringify(a)===JSON.stringify(b)?'ok  ':'FAIL',n,JSON.stringify(a)); const four=[0,1,2,3].map(()=>N('C',4,2)).join('');
+let r=await run(doc(bar(0,at+N('G',4,2),'implicit="yes"')+bar(1,four)+bar(2,four))); ok('pickup keeps its length',r.t,[0,1,2,3,4,5,6,7,8]); ok('downbeat after the pickup is the strong one',r.v[1]>r.v[0]&&r.v[1]>r.v[2],true);
+r=await run(doc(bar(1,at+N('G',4,2))+bar(2,four))); ok('pickup not marked as one',r.t,[0,1,2,3,4]);
+const back='<barline location="right"><repeat direction="backward"/></barline>', fwd='<barline location="left"><repeat direction="forward"/></barline>';
+r=await run(doc(bar(0,at+N('G',4,2),'implicit="yes"')+bar(1,four)+bar(2,N('C',4,6)+back)+bar(3,N('G',4,2)+N('A',4,6)))); ok('repeat with a pickup',r.t,[0,1,2,3,4,5,8,9,10,11,12,13,16,17]);
+r=await run(doc(bar(1,at+four)+bar(2,N('C',4,4))+bar(3,four)+bar(4,four))); ok('bar left short in the middle is filled',r.t,[0,1,2,3,4,8,9,10,11,12,13,14,15]);
+r=await run(doc(bar(1,at+four)+bar(2,N('C',4,6))+bar(3,N('G',4,2))+bar(4,four))); ok('bar split in two stays together',r.t,[0,1,2,3,4,7,8,9,10,11]);
+r=await run(doc(bar(1,at+N('C',4,2,'<notations><articulations><staccato/></articulations></notations>')+'<direction><direction-type><pedal type="start"/></direction-type></direction>'+N('D',4,2)+'<note><grace/><pitch><step>F</step><octave>4</octave></pitch></note>'+N('E',4,2)+'<direction><direction-type><pedal type="stop"/></direction-type></direction>'+N('F',4,2)))); ok('staccato, pedal and grace note',[r.d[0],r.ped,r.t],[.5,[[1.03,1],[3,0]],[0,1,1.93,2,3]]);
+const d=(k,s)=>`<direction><direction-type><dynamics><${k}/></dynamics></direction-type><staff>${s}</staff></direction>`; r=await run(doc(bar(1,at+d('p',1)+N('C',5,4,'<staff>1</staff>')+d('f',1)+N('D',5,4,'<staff>1</staff>')+'<backup><duration>8</duration></backup>'+N('C',3,4,'<staff>2</staff>')+N('D',3,4,'<staff>2</staff>')))); ok('a later forte does not reach back in the left hand',r.v[0]<.5&&r.v[1]<.5&&r.v[2]>.6&&r.v[3]>.6,true);
+await close();
