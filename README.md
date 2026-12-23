@@ -77,7 +77,8 @@ The code is under the [MIT licence](LICENSE). The recordings in `site/audio/` ke
 
 - **Grand:** [Salamander Grand Piano](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html), a Yamaha C5 recorded by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Changes: a selection of notes and two of its touch levels, trimmed, levelled, looped and converted to MP3. **If you reuse or host these files, keep this credit.**
 - **Upright:** [Upright Piano KW](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html), a Kawai recorded by Gonzalo and Roberto for FreePats, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Changed in the same way.
+- **Squeaky pedals:** [Squeaky Piano Pedal Released](https://freesound.org/s/338285/) and [Slow Creaky Piano Pedal Press](https://freesound.org/s/338286/), recorded inside an upright more than 100 years old by Werra on Freesound, CC0 1.0. Trimmed, mixed, filtered and converted to MP3.
 
 [three.js](https://threejs.org) is under the MIT licence. The tunes on the built-in rolls are in the public domain.
 
-To prepare the recordings again, put the originals in `tools/recordings/work/` (`upright-piano-kw/`, and Salamander levels 6 and 12 in `salamander/v6/` and `salamander/v12/`), then run `prep.py` and `pack.py` from `tools/recordings/`.
+To prepare the recordings again, put the originals in `tools/recordings/work/` (`upright-piano-kw/`, and Salamander levels 6 and 12 in `salamander/v6/` and `salamander/v12/`), then run `prep.py` and `pack.py` from `tools/recordings/`. `pedals.py` makes the pedal squeaks; its first lines say where the originals come from.

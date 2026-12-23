@@ -21,6 +21,14 @@ export async function loadBank(name, lite, tell = () => {}) {
   return { rate, inharm: info.inharm, notes: out };
 }
 
+// The squeaky pedals: real ones, going down and coming back up.
+export async function loadPedals() {
+  const inside = globalThis.PIANO_AUDIO?.pedals, C = window.OfflineAudioContext || window.webkitOfflineAudioContext, dec = new C(1, 1, 44100), out = {};
+  await Promise.all(['down', 'up'].map(async k => { const r = await fetch(inside ? 'data:audio/mpeg;base64,' + inside[k] : `audio/pedal-${k}.mp3`); if (!r.ok) throw new Error(`pedal-${k}: ${r.status}`);
+    const raw = await r.arrayBuffer(); out[k] = await new Promise((ok, no) => { const p = dec.decodeAudioData(raw, ok, no); p?.catch?.(no); }); }));
+  return out;
+}
+
 export class Audio {
   constructor() { this.ctx = null; this.ready = false; this.energy = new Float32Array(228); this.queue = []; this.mode = 'off'; this.onReady = []; }
   async start() {
@@ -55,8 +63,12 @@ registerProcessor('piano', class extends AudioWorkletProcessor {
   env(g, pts) { const t = this.ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(.0001, t); for (const [dt, v] of pts) g.gain.linearRampToValueAtTime(Math.max(.0001, v), t + dt); }
   noiseBuf() { if (!this.nb) { const b = this.nb = this.ctx.createBuffer(1, this.ctx.sampleRate * 1.5, this.ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } return this.nb; }
   burst(f, q, dur, vol, type = 'bandpass') { if (!this.ctx) return; const c = this.ctx, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.noiseBuf(); b.type = type; b.frequency.value = f; b.Q.value = q; s.connect(b); b.connect(g); g.connect(this.bus); this.env(g, [[.004, vol], [dur, 0]]); s.start(0, Math.random()); s.stop(c.currentTime + dur + .05); }
-  squeak(dir = 1, amt = 1) { // stick-slip of a dry pedal hinge
-    if (!this.ctx || amt <= 0) return; const c = this.ctx, t = c.currentTime, o = c.createOscillator(), o2 = c.createOscillator(), m = c.createGain(), g = c.createGain(), b = c.createBiquadFilter(), d = .20 + Math.random() * .16, f = (dir > 0 ? 720 : 980) * (.9 + Math.random() * .25);
+  squeak(dir = 1, amt = 1, pitch = 1) {
+    if (!this.ctx || amt <= 0) return;
+    if (this.pedals) { // no two presses alike: speed and level wander a little
+      const c = this.ctx, s = c.createBufferSource(), g = c.createGain(); s.buffer = dir > 0 ? this.pedals.down : this.pedals.up; s.playbackRate.value = pitch * (.95 + Math.random() * .1); g.gain.value = .22 * amt * (.85 + Math.random() * .3); s.connect(g); g.connect(this.bus); s.start(); return; }
+    // until the recordings arrive: stick-slip of a dry hinge, calculated
+    const c = this.ctx, t = c.currentTime, o = c.createOscillator(), o2 = c.createOscillator(), m = c.createGain(), g = c.createGain(), b = c.createBiquadFilter(), d = .20 + Math.random() * .16, f = (dir > 0 ? 720 : 980) * (.9 + Math.random() * .25);
     o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * (dir > 0 ? 1.7 : .62), t + d); o2.type = 'square'; o2.frequency.value = 38 + Math.random() * 26; m.gain.value = f * .16; o2.connect(m); m.connect(o.frequency); b.type = 'bandpass'; b.frequency.value = 2300; b.Q.value = 3; o.connect(b); b.connect(g); g.connect(this.bus); this.env(g, [[.03, .16 * amt], [d * .5, .07 * amt], [d * .8, .13 * amt], [d, 0]]); o.start(); o2.start(); o.stop(t + d + .05); o2.stop(t + d + .05); this.burst(300, 1, .12, .06 * amt); }
   creak(v = 1) { this.burst(180 + Math.random() * 90, 9, .05, .22 * v); }
   tone(f, dur = 5) { // tuning fork
