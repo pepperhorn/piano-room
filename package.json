@@ -8,7 +8,7 @@
   "scripts": {
     "start": "node tools/serve.mjs",
     "build": "node tools/build.mjs",
-    "test": "node test/swap.mjs && node test/import.mjs && node test/app.mjs && node test/compare.mjs && node test/recordings.mjs && node test/recordings.mjs phone && node test/roll.mjs && node test/long-play.mjs 60"
+    "test": "node test/swap.mjs && node test/import.mjs && node test/app.mjs && node test/compare.mjs && node test/recordings.mjs && node test/recordings.mjs phone && node test/pedals.mjs && node test/pedals.mjs phone && node test/roll.mjs && node test/long-play.mjs 60"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

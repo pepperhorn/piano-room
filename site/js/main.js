@@ -4,7 +4,7 @@ import { makeMaterials } from './materials.js';
 import { buildPiano } from './piano.js';
 import { buildRoom } from './room.js';
 import { buildScene } from './scene.js';
-import { Audio, loadBank } from './audio.js';
+import { Audio, loadBank, loadPedals } from './audio.js';
 import { buildShop } from './shop.js';
 import { buildTune, STEPS } from './tune.js';
 import { buildPlayer } from './player.js';
@@ -63,7 +63,7 @@ async function boot(hot) {
   app.play = (n, v = .6, ms = 900) => { const k = 'p' + Math.random(); noteOn(n, v, k); setTimeout(() => noteOff(n, k), ms); };
   const phrase = (ns, gap = 260, v = .62) => ns.forEach((n, i) => setTimeout(() => (Array.isArray(n) ? n : [n]).forEach(x => app.play(x, v, gap * 1.6)), i * gap));
   app.phrase = phrase;
-  function pedal(id, on, src = 'ui') { const p = piano.ped.find(p => p.id === id), was = p.t; audio.start(); poke(); const key = id + src; on ? sustainers.add(key) : sustainers.delete(key); p.t = [...sustainers].some(k => k.startsWith(id)) ? 1 : 0; if (p.t === was) return; if (shop.V.pedal[id]) audio.squeak(p.t ? 1 : -1, .9); else audio.msg({ t: 'hit', k: 'bed', a: .35 }); if (id === 'sustain') audio.msg({ t: 'pedal', v: p.t }); if (id === 'practice') { piano.open.x = 0; } $$(`[data-ped="${id}"]`).forEach(b => b.setAttribute('aria-pressed', !!p.t)); }
+  function pedal(id, on, src = 'ui') { const p = piano.ped.find(p => p.id === id), was = p.t; audio.start(); poke(); const key = id + src; on ? sustainers.add(key) : sustainers.delete(key); p.t = [...sustainers].some(k => k.startsWith(id)) ? 1 : 0; if (p.t === was) return; if (shop.V.pedal[id]) audio.squeak(p.t ? 1 : -1, .9, { soft: 1.07, practice: 1.14 }[id] ?? 1); else audio.msg({ t: 'hit', k: 'bed', a: .35 }); if (id === 'sustain') audio.msg({ t: 'pedal', v: p.t }); if (id === 'practice') { piano.open.x = 0; } $$(`[data-ped="${id}"]`).forEach(b => b.setAttribute('aria-pressed', !!p.t)); }
 
   /* ---------- camera ---------- */
   const P = (x, y, z) => [x / 1000, y / 1000, (z - 640) / 1000];
@@ -140,7 +140,7 @@ async function boot(hot) {
 
   /* ---------- panels ---------- */
   const body = $('#body'); const narrow = () => innerWidth < 820; const sheet = up => { $('#panel').dataset.up = up ? 1 : 0; $('#grab').setAttribute('aria-expanded', !!up); layout(); };
-  const voiceLine = () => { const v = VOICES[voice.id]; return `${v.what} ${voice.bad ? 'The recordings did not load, so you are hearing a calculated tone. <button data-act="voiceagain" class="link">Try again</button>' : voice.on === voice.id ? '' : `Loading, ${Math.round(voice.p * 100)}%.`}<br>Recordings: ${v.by}`; };
+  const voiceLine = () => { const v = VOICES[voice.id]; return `${v.what} ${voice.bad ? 'The recordings did not load, so you are hearing a calculated tone. <button data-act="voiceagain" class="link">Try again</button>' : voice.on === voice.id ? '' : `Loading, ${Math.round(voice.p * 100)}%.`}<br>Recordings: ${v.by}<br>Pedal squeaks: <a href="https://freesound.org/s/338285/" target="_blank" rel="noopener">a 100-year-old upright</a> recorded by Werra, CC0.`; };
   const voiceSync = () => { const e = $('#voice'); if (e) e.innerHTML = voiceLine(); };
   async function setVoice(id, hear) {
     const n = ++voice.n; voice.id = id; voice.p = 0; voice.bad = false; try { localStorage.setItem('pw-voice', id); } catch {} voiceSync(); let shown = 0;
@@ -278,7 +278,7 @@ async function boot(hot) {
   window.claude?.hot?.snapshot?.(() => ({ shop: shop.S, cam: [S.camera.position.toArray(), S.controls.target.toArray()], mode: app.mode }));
   const h0 = location.hash.slice(1); app.mode = 'x'; setMode(R[hot?.mode] ? hot.mode : R[h0] ? h0 : 'explore'); if (!hot?.cam && app.mode === 'explore') { app.viewId = 'room'; render(); } addEventListener('hashchange', () => { const m = location.hash.slice(1); if (R[m] && m !== app.mode) setMode(m); });
   sheet(!narrow()); layout(); if (narrow() && app.mode === 'explore') { const p = S.camera.position; p.set(1.5, 1.8, 3.1); }
-  if (!lite) S.setQuality(true); await prog(100, 'Ready'); room.cull(S.camera.position); setTimeout(() => setVoice(voice.id), 300);
+  if (!lite) S.setQuality(true); await prog(100, 'Ready'); room.cull(S.camera.position); setTimeout(() => setVoice(voice.id), 300); loadPedals().then(p => { audio.pedals = p; }, e => console.warn('pedal sounds', e));
   let last = performance.now(), slow = 0, repT = 0, fr = 0; const lastCam = new THREE.Vector3(), lastQ = new THREE.Quaternion();
   app.frame = dt => {
     const now = performance.now() / 1000; fr++; S.update(dt); if (S.camera.position.distanceToSquared(lastCam) > 1e-9 || Math.abs(1 - Math.abs(S.camera.quaternion.dot(lastQ))) > 1e-9) { idle = 0; lastCam.copy(S.camera.position); lastQ.copy(S.camera.quaternion); }
