@@ -1,0 +1,18 @@
+{
+  "name": "piano-room",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An interactive 3D piano technician's workshop",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "build": "node tools/build.mjs",
+    "test": "node test/swap.mjs && node test/import.mjs && node test/app.mjs && node test/compare.mjs && node test/recordings.mjs && node test/recordings.mjs phone && node test/roll.mjs && node test/long-play.mjs 60"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "three": "0.186.0"
+  }
+}
