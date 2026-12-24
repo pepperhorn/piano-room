@@ -14,6 +14,7 @@ An 80-year-old upright has just come into a small repair shop. Play it, take it 
 - **Compare.** Switch between the piano as it arrived, as it is now, and fully restored. Your own work is kept.
 - **Tune it.** Mute two strings of a note, turn the lever on the third, and listen for the beats to slow down and stop.
 - **Fit a player action.** Pump the treadles and play rolls of ragtime and old popular songs, or make a roll from your own MusicXML file.
+- **Take the tour** on a first visit: eight short stops that show where things are. It can be skipped, and taken again from Guides.
 - **Follow a guide** to how a note works, where the sound comes from, repairs, tuning, voicing and the player piano.
 
 | | |
