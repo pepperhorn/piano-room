@@ -60,6 +60,7 @@ Roll notes are scheduled on the audio clock, so a slow picture does not make the
 | `site/js/room.js`, `materials.js`, `scene.js` | The room, surfaces and lighting |
 | `site/js/data.js` | Part descriptions and guides |
 | `site/js/main.js` | The interface |
+| `site/guide.html` | The lessons as a plain page, for reading and for search engines. `npm run pages` makes it, with `sitemap.xml`, `llms.txt` and `robots.txt`, from the lessons and repairs in the app |
 | `tools/` | Local server, single-file build, screenshots and preparation of the recordings |
 | `test/` | Checks that run in Chrome or offline |
 
