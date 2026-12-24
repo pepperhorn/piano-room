@@ -9,6 +9,7 @@ import { buildShop } from './shop.js';
 import { buildTune, STEPS } from './tune.js';
 import { buildPlayer } from './player.js';
 import { buildResonance } from './resonance.js';
+import { buildTour, tourSeen } from './tour.js';
 import { ROLLS, readScore } from './rolls.js';
 import { PARTS, ITEMS, GUIDES } from './data.js';
 import { N, strings, byNote, noteName, hx, keyX, isBlack, DAMPED, STRIKE_Y, targetHz, setInharm } from './layout.js';
@@ -184,7 +185,7 @@ async function boot(hot) {
       <section><h3>Rolls</h3><div class="rolls">${[...ROLLS, ...own].map((r, i) => `<button data-roll="${i}" aria-pressed="${P0.roll?.id === r.id}"><b>${esc(r.title)}</b><small>${esc(r.by)}</small></button>`).join('')}</div></section>
       <section><h3>Cut your own roll</h3><p>Open a MusicXML score (.musicxml, .xml or .mxl) from MuseScore, Sibelius, Finale or Dorico. MIDI files work too. The file stays on this device.</p><label class="file" for="score">Choose a score<input type="file" id="score" accept=".musicxml,.xml,.mxl,.mid,.midi"></label><p id="scoreerr" class="err" role="alert"></p></section>
       <section><h3>Look inside</h3><div class="views"><button data-view="tracker">Tracker bar</button><button data-view="stack">Valve stack</button><button data-view="treadles">Foot bellows</button><button data-view="spool">From the front</button></div><button data-act="uninstall" class="link">Take the player action out</button></section>`; },
-    guides() { const g = app.guide; if (!g) return `<section><p class="lead">Short lessons that move the camera and the parts for you.</p></section><ol class="jobs">${GUIDES.map(g => `<li><button data-guide="${g.id}"><b>${g.title}</b><small>${g.steps.length} steps, about ${g.time}</small></button></li>`).join('')}</ol>`;
+    guides() { const g = app.guide; if (!g) return `<section><p class="lead">Short lessons that move the camera and the parts for you.</p><button data-act="tour">Take the tour again</button></section><ol class="jobs">${GUIDES.map(g => `<li><button data-guide="${g.id}"><b>${g.title}</b><small>${g.steps.length} steps, about ${g.time}</small></button></li>`).join('')}</ol>`;
       const G = GUIDES.find(x => x.id === g.id), s = G.steps[g.i]; return `<section><button data-act="guides" class="link back">All guides</button><p class="count">${G.title}, step ${g.i + 1} of ${G.steps.length}</p><h2>${s[0]}</h2><p class="lead">${s[1]}</p><div class="row"><button data-act="g-" ${g.i ? '' : 'disabled'}>Back</button><button data-act="g+" class="main">${g.i < G.steps.length - 1 ? 'Next' : 'Finish'}</button></div>${s[2].job ? `<button data-job="${s[2].job}" class="link">Open this job</button>` : ''}${s[2].mode === 'tune' ? '<button data-mode2="tune" class="link">Open the tuning tools</button>' : ''}</section>`; },
   };
   const gaps = () => { const m = shop.V.missing.filter(Boolean).length, k = shop.V.sticky.filter(Boolean).length, t = [m && `${m} missing hammer${m > 1 ? 's' : ''}`, k && `${k} sticky key${k > 1 ? 's' : ''}`].filter(Boolean).join(' and '); return t ? `<p class="hint">Some notes will drop out: this piano has ${t}.</p><button data-ab="restored">Hear it on the restored piano</button>` : ''; };
@@ -236,7 +237,7 @@ async function boot(hot) {
     if (d.roll) { const r = [...ROLLS, ...own][+d.roll]; if (!r.notes) r.notes = r.make(); rollStop(); player.load(r); player.S.playing = true; if (player.S.vac < .3 && !player.S.auto) toast('Now pump the treadles to bring the roll to life.'); view('spool'); render(); return; }
     if (d.ped) return;
     if (b.getAttribute('role') === 'switch') { const on = b.getAttribute('aria-checked') !== 'true', id = b.id; b.setAttribute('aria-checked', on); if (id.startsWith('o-')) { const k = id.slice(2); piano.open[k] = k === 'fallboard' ? +!on : +on; } else if (id === 'eve') { app.evening = on; S.setEvening(on); } else if (id === 'hq') S.setQuality(on); else if (id === 'rep') { tune.rep = on; repT = 0; } else if (id === 'strip') { tune.setStrip(on); render(); } else if (id === 'ear') { tune.byEar = on; render(); } else if (id === 'real') { tune.letGo(); tune.real = on; render(); } else if (id === 'auto') player.S.auto = on; return; }
-    const A = { voiceagain: () => setVoice(voice.id, true), jobs: () => { app.job = null; app.tool = null; app.keepScroll = false; marks(); render(); }, next: () => { const j = app.job; if (!app.tool) app.tool = j.tools?.[0].id ?? 'main'; const l = j.left(); app.nx = ((app.nx ?? -1) + 1) % l.length; jobView(j, l[app.nx]); marks(); render(); if (narrow()) sheet(false); }, fixall: () => { shop.fixAll(app.job.id); shadow = 3; done(app.job); }, look: () => { jobView(app.job); if (narrow()) sheet(false); }, hear: () => { const l = app.job.left(); phrase(app.job.byString ? [...l.map(i => strings[i].n), 39, 43, 46] : app.job.id === 'pedals' ? [] : [32, 36, 39, 44, 48, 51, [32, 39, 44, 48]], 240, .66); if (app.job.id === 'pedals') ['soft', 'practice', 'sustain'].forEach((p, i) => { setTimeout(() => pedal(p, true, 'demo'), i * 700); setTimeout(() => pedal(p, false, 'demo'), i * 700 + 380); }); },
+    const A = { tour: () => tour.start(1), voiceagain: () => setVoice(voice.id, true), jobs: () => { app.job = null; app.tool = null; app.keepScroll = false; marks(); render(); }, next: () => { const j = app.job; if (!app.tool) app.tool = j.tools?.[0].id ?? 'main'; const l = j.left(); app.nx = ((app.nx ?? -1) + 1) % l.length; jobView(j, l[app.nx]); marks(); render(); if (narrow()) sheet(false); }, fixall: () => { shop.fixAll(app.job.id); shadow = 3; done(app.job); }, look: () => { jobView(app.job); if (narrow()) sheet(false); }, hear: () => { const l = app.job.left(); phrase(app.job.byString ? [...l.map(i => strings[i].n), 39, 43, 46] : app.job.id === 'pedals' ? [] : [32, 36, 39, 44, 48, 51, [32, 39, 44, 48]], 240, .66); if (app.job.id === 'pedals') ['soft', 'practice', 'sustain'].forEach((p, i) => { setTimeout(() => pedal(p, true, 'demo'), i * 700); setTimeout(() => pedal(p, false, 'demo'), i * 700 + 380); }); },
       reset: () => { if (b.dataset.sure) { shop.reset(); app.tool = null; shadow = 3; render(); toast('Back to how it came through the door.'); } else { b.dataset.sure = 1; b.textContent = 'Undo all my work?'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Start again as it arrived'; }, 3500); } }, restoreall: () => { shop.finishAll(); shadow = 3; render(); toast('Every job done and every string tuned.'); phrase([[20, 32], 39, 44, 48, [27, 39, 44, 51]], 260, .7); },
       'solo-': () => soloBy(-1), 'solo+': () => soloBy(1), solostrike: () => { const n = app.solo; piano.scrub.hand = false; piano.scrub.p = 0; app.play(n, .7, 700); setTimeout(() => { if (app.solo === n) { piano.scrub.hand = true; } }, 1100); }, reschord: () => app.play(15, .85, 2600), midi: connectMidi,
       'tn-': () => tnBy(-1), 'tn+': () => tnBy(1), tstrike: () => tune.strike(), iso: () => { tune.isolate(tune.sel); render(); tune.strike(); }, clear: () => { tune.clear(); render(); }, stp0: () => tune.goStep(0), 'stp-': () => tune.goStep(tune.step - 1), 'stp+': () => { if (tune.step < STEPS.length - 1) tune.goStep(tune.step + 1); else { tune.step = -1; tune.cmp = 'uni'; tune.clear(); render(); toast('Temperament set. Now copy it out in octaves and pull in the unisons.'); } }, stpx: () => { tune.step = -1; render(); }, autonote: () => { tune.assist(byNote[tune.note].slice()).then(() => tune.strike()); }, autoall: () => tune.assist(strings.map(s => s.id)),
@@ -273,6 +274,28 @@ async function boot(hot) {
   shop.onChange(() => { mapDirty = true; meter(); poke(); });
   player.S.done = () => { rollStop(); render(); };
 
+  /* ---------- the first-visit tour ---------- */
+  const touch = matchMedia('(pointer: coarse)').matches, tap = touch ? 'Tap' : 'Click', box = q => $(q)?.getBoundingClientRect();
+  const keysBox = () => { // the keyboard as it stands in the picture, cut to the part that shows
+    S.camera.updateMatrixWorld(); const [W, H] = S.size(), f = free(), v = new THREE.Vector3(); let l = 1e9, t = 1e9, r = -1e9, b = -1e9;
+    for (const x of [keyX[0] - 12, keyX[N - 1] + 12]) for (const [y, z] of [[742, 145], [716, 292]]) { v.set(...P(x, y, z)).project(S.camera); if (v.z > 1) return null; const X = (v.x + 1) / 2 * W, Y = (1 - v.y) / 2 * H; l = Math.min(l, X); r = Math.max(r, X); t = Math.min(t, Y); b = Math.max(b, Y); }
+    l = Math.max(l, f.left + 8); r = Math.min(r, f.right - 8); t = Math.max(t, f.top + 8); b = Math.min(b, f.bottom - 8); return r - l > 40 && b - t > 10 ? { left: l, right: r, top: t, bottom: b } : null; };
+  const free = () => { const p = box('#panel'); return narrow() ? { left: 0, top: 0, right: innerWidth, bottom: p.top } : { left: 0, top: 0, right: p.left, bottom: innerHeight }; };
+  const look = id => { if (app.mode !== 'explore') setMode('explore'); if (narrow()) sheet(false); view(id); render(); };
+  const tab = m => ({ at: () => box(`#tabs [data-mode=${m}]`), enter: () => { app.guide = null; app.job = null; app.tool = null; if (shop.ab !== 'now') { shop.compare('now'); shadow = 3; tune.place(); abSync(); } setMode(m); if (narrow()) sheet(true); } });
+  const tour = buildTour([
+    { title: 'Welcome to the workshop', text: 'This piano spent 80 years in a family home and needs some love. Take a one-minute tour to see where things are.', next: 'Show me round', enter: () => look('room') },
+    { title: 'Play it', text: `${tap} a key. On the piano as it arrived, some keys stick and some make no sound.${touch ? '' : ' The letter keys on your computer play too.'}`, at: keysBox, enter: () => look('keys') },
+    { title: 'Move around', text: `${touch ? 'Drag with one finger to look round and pinch to zoom.' : 'Drag to look round and scroll to zoom.'} These buttons take you straight to a good spot.`, at: () => box('#quick'), enter: () => look('room') },
+    { title: 'Hear the difference', text: `${tap} Arrived, then Restored, to hear the same piano before and after. Now is the one you work on.`, at: () => box('#cmp'), enter: () => look('room') },
+    { title: 'Explore', text: `Open the doors, pull the piano apart or cut away one note. ${tap} any part to learn what it does.`, ...tab('explore') },
+    { title: 'Repair', text: 'Thirteen jobs, from missing hammers to a cracked soundboard. Do them by hand, or have them done for you.', ...tab('repair') },
+    { title: 'Tune', text: 'Choose a note, mute its other strings and turn the lever until the wobble in the sound stops.', ...tab('tune') },
+    { title: 'Rolls', text: 'Turn it into a player piano. Pump the pedals, or let it pump for you, and it plays ragtime by itself.', ...tab('rolls') },
+    { title: 'Guides', text: 'Lessons that show you each step. You can take this tour again from here too.', ...tab('guides'), also: ['Start restoring the piano', () => { guideGo('fix', 0); if (narrow()) sheet(true); }] },
+  ], { free, onStart: () => audio.wake(), onEnd: () => { if (app.mode !== 'explore') setMode('explore'); look('room'); if (!narrow()) sheet(true); } });
+  app.tour = tour;
+
   /* ---------- start ---------- */
   if (shop.S.player) player.install(true); if (hot?.shop) shop.load(hot.shop); if (hot?.cam) { S.camera.position.fromArray(hot.cam[0]); S.controls.target.fromArray(hot.cam[1]); }
   window.claude?.hot?.snapshot?.(() => ({ shop: shop.S, cam: [S.camera.position.toArray(), S.controls.target.toArray()], mode: app.mode }));
@@ -293,7 +316,7 @@ async function boot(hot) {
   };
   app.render3d = () => S.render(); app.voice = voice; window.__app = app;
   const loop = () => { requestAnimationFrame(loop); if (app.halt) return; const t = performance.now(), dt = Math.min(.06, (t - last) / 1000); last = t; idle += dt; app.frame(dt); if (idle < 1.5 || fr % 5 === 0) S.render(); if (S.hq && idle < 1) { slow = dt > .034 ? slow + dt : Math.max(0, slow - dt * 2); if (slow > 3.5) { slow = 0; S.setQuality(false); const h = $('#hq'); if (h) h.setAttribute('aria-checked', false); } } };
-  loop(); $('#load').dataset.off = 1; setTimeout(() => $('#load').remove(), 700);
+  loop(); $('#load').dataset.off = 1; setTimeout(() => $('#load').remove(), 700); if (!hot && !tourSeen()) tour.start();
 }
 const fail = e => { console.error(e); $('#loadtxt').textContent = 'The 3D workshop could not start here. It needs a browser with WebGL 2, such as a current Chrome, Edge, Safari or Firefox.'; };
 const go = d => boot(d).catch(fail); if (window.claude?.hot?.ready) window.claude.hot.ready(go); else go(window.claude?.hot?.data);
