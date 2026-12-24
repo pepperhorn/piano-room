@@ -1,7 +1,7 @@
 // A small local server for site/, because browsers will not load modules from a folder.
 import http from 'http'; import fs from 'fs'; import path from 'path';
 const root = path.resolve(import.meta.dirname, '../site'), port = +process.env.PORT || 8080;
-const types = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.mp3': 'audio/mpeg' };
+const types = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.txt': 'text/plain', '.xml': 'application/xml' };
 http.createServer((q, r) => {
   let f; try { f = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)); } catch { r.writeHead(400).end(); return; }
   if (f !== root && !f.startsWith(root + path.sep)) { r.writeHead(403).end(); return; }

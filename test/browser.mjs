@@ -1,7 +1,7 @@
 import { chromium } from 'playwright-core'; import http from 'http'; import fs from 'fs'; import path from 'path';
 // serves site/ and opens it in Chrome (set CHROME to use another binary)
 const root=path.resolve(import.meta.dirname,'..'); export const SITE=path.join(root,'site'), NM=path.join(root,'node_modules/three/'), CHROME=process.env.CHROME||'/usr/bin/google-chrome';
-const mt={'.js':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.mp3':'audio/mpeg'};
+const mt={'.js':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.mp3':'audio/mpeg','.svg':'image/svg+xml'};
 export async function start(page0='index.html',o={}){
   const srv=http.createServer((q,r)=>{const f=path.join(SITE,decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);r.end();}else{r.writeHead(200,{'content-type':mt[path.extname(f)]||'application/octet-stream'});r.end(b);}})}).listen(0);
   const port=srv.address().port;

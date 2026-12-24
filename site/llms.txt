@@ -1,0 +1,62 @@
+# Piano workshop
+
+> A plain-language guide to the upright piano: what happens when you press a key, why keys stick or sound harsh, 13 common repairs, and how tuning works.
+
+- Free to use in a browser on a computer or phone, with nothing to install
+- 13 repairs, 226 separately tuned strings, and before and after comparison
+- Player piano with built-in rolls and MusicXML import
+- Code: https://github.com/pepperhorn/piano-room (MIT licence)
+
+## Pages
+
+- [Piano workshop](https://piano.creativeranges.org/): the interactive 3D workshop. It needs JavaScript and WebGL 2.
+- [How a piano works, and how to repair and tune one](https://piano.creativeranges.org/guide.html): the same lessons as plain text, with questions and answers.
+
+## Topics in the guide
+
+- [What happens when you press a piano key](https://piano.creativeranges.org/guide.html#note)
+- [How the strings and soundboard make the sound](https://piano.creativeranges.org/guide.html#sound)
+- [13 common piano faults and how they are fixed](https://piano.creativeranges.org/guide.html#repairs)
+- [The order to restore an old piano](https://piano.creativeranges.org/guide.html#order)
+- [How a piano is tuned](https://piano.creativeranges.org/guide.html#tuning)
+- [Why old piano hammers sound harsh](https://piano.creativeranges.org/guide.html#voicing)
+- [How a player piano reads a paper roll](https://piano.creativeranges.org/guide.html#player)
+
+## Questions and answers
+
+### What is the Piano workshop?
+
+It is a free 3D simulation of an upright piano in a small repair shop. You can play it, take it apart, watch one note work in slow motion, do 13 repairs, tune all 226 strings and hear every change. It runs in a web browser on a computer or phone.
+
+### Why are my piano keys sticking?
+
+The usual cause on an old upright is swollen cloth around the guide pin at the front of the key. A technician lifts the key off, squeezes the cloth gently with key-easing pliers and polishes the pin, so the key falls by its own weight again.
+
+### Why does an old piano sound bright and thin?
+
+Years of playing pack the hammer felt hard and cut grooves in it. Hard felt leaves the string sooner, which brings out the high partials. Filing the hammers back to shape and loosening the felt with needles makes the tone warmer.
+
+### How many strings does a piano have?
+
+It varies by model. The 88-key upright in this workshop has 226, because most notes from the tenor up have three strings each and the bass notes have fewer.
+
+### Why is tuning the last job when restoring a piano?
+
+Almost every other repair can shift the pitch. New strings also stretch, so they need tuning several times before they settle.
+
+### What are the beats a piano tuner listens for?
+
+When two strings are slightly out of tune with each other, the sound swells and fades. Each swell is a beat. The beats slow down as the strings get closer and stop when they match.
+
+### Can I practise piano tuning online?
+
+Yes. In the workshop you can mute two strings of a note, turn the lever on the third and listen for the beats to stop. It teaches the listening and the order of work, but not the feel of a real tuning pin.
+
+### Does the workshop work with a MIDI keyboard?
+
+Yes, in a browser that supports Web MIDI, such as Chrome or Edge. You can also click the keys or use a computer keyboard.
+
+## Related
+
+- [Strat workshop](https://guitar.creativeranges.org/): fix, set up and wire an electric guitar
+- [Pipe organ workshop](https://pipeorgan.creativeranges.org/): design an organ from PVC pipe and print the cut sheet
